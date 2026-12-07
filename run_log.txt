@@ -1,0 +1,72 @@
+======================================================================
+1. LOAD AND CLEAN
+======================================================================
+Rows: 43,800   Columns: ['timestamp', 'zone', 'temperature', 'is_raining', 'is_holiday', 'drivers_online', 'rides', 'surge']
+Missing values: 0   Duplicates: 0
+
+======================================================================
+2. EXPLORE
+======================================================================
+Average rides per hour by zone:
+zone
+Downtown      37.1
+Airport       22.3
+Waterfront    13.4
+University    12.3
+Suburbs       11.6
+
+Rain effect: 24.5 rides/hr when raining vs 18.2 when dry
+Busiest weekday hour: 17:00   Busiest weekend hour: 23:00
+
+======================================================================
+3. FEATURE ENGINEERING
+======================================================================
+Time & location features (17): cyclic hour/day/month, rush hour, night-out, weather, holiday, 5 zone flags
+History features (6): rides_lag_1h, rides_lag_24h, rides_lag_168h, rides_roll_3h, rides_roll_24h, drivers_online
+
+Train: Jan-Sep (31,920 rows)   Validation: Oct (3,720)   Test: Nov-Dec (7,320)
+
+======================================================================
+4. TRAIN AND COMPARE MODELS
+======================================================================
+
+[Baseline A] Same hour last week
+   -> Test rides MAE   6.00   R2 0.740
+[Baseline B] Linear regression (all features)
+   -> Test rides MAE   4.94   R2 0.828
+
+[NN v1] Small dense network, time + location features only
+   trained 40 epochs, params 305
+   -> Test rides MAE   5.44   R2 0.742
+[NN v2] Deeper network + demand history features
+   trained 60 epochs, params 3,649
+   -> Test rides MAE   3.86   R2 0.900
+[NN v3] Multi-output network (demand + surge), BatchNorm, Dropout, Huber loss
+   trained 58 epochs, params 13,986
+   -> Test rides MAE   3.82   R2 0.900   surge MAE 0.053
+
+======================================================================
+5. RESULTS ON TEST SET (Nov-Dec 2025, unseen data)
+======================================================================
+                          rides_MAE  rides_R2  surge_MAE
+Baseline: last week            6.00     0.740        NaN
+Linear regression              4.94     0.828        NaN
+NN v1 (small, time only)       5.44     0.742        NaN
+NN v2 (deeper + history)       3.86     0.900        NaN
+NN v3 (multi-output)           3.82     0.900      0.053
+
+Best model: NN v3 (multi-output)
+Improvement over first network (v1): 29.8% lower error
+
+Sample forecast: Downtown, Friday 14 Nov 2025
+ time  actual_rides  predicted_rides  actual_surge  predicted_surge
+06:00            23             19.1          1.00             1.03
+08:00            81             56.6          1.70             1.33
+10:00            47             41.9          1.01             1.09
+12:00            35             36.5          1.00             1.00
+14:00            40             39.9          1.00             1.01
+16:00            46             57.3          1.07             1.04
+18:00            65             65.7          1.09             1.15
+20:00            63             59.4          1.18             1.20
+
+Saved charts and model to outputs/

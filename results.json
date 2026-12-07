@@ -1,0 +1,23 @@
+{
+  "Baseline: last week": {
+    "rides_MAE": 6.0,
+    "rides_R2": 0.74
+  },
+  "Linear regression": {
+    "rides_MAE": 4.94,
+    "rides_R2": 0.828
+  },
+  "NN v1 (small, time only)": {
+    "rides_MAE": 5.38,
+    "rides_R2": 0.75
+  },
+  "NN v2 (deeper + history)": {
+    "rides_MAE": 3.85,
+    "rides_R2": 0.901
+  },
+  "NN v3 (multi-output)": {
+    "rides_MAE": 3.85,
+    "rides_R2": 0.898,
+    "surge_MAE": 0.053
+  }
+}
